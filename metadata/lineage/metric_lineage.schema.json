@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/wxyang27/soyoung-metric-platform/metadata/lineage/metric_lineage.schema.json",
+  "title": "MetricLineage",
+  "type": "object",
+  "required": ["metric_id", "source_table", "lineage_type", "confidence"],
+  "properties": {
+    "metric_id": { "type": "string" },
+    "source_table": { "type": "string" },
+    "source_fields": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "sql_template_id": { "type": ["string", "null"] },
+    "dashboard_ids": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "lineage_type": {
+      "type": "string",
+      "enum": ["sql_parsed", "manual_confirmed", "doc_inferred"]
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["high", "medium", "low"]
+    },
+    "updated_at": { "type": ["string", "null"] }
+  },
+  "additionalProperties": false
+}
+

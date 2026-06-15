@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/wxyang27/soyoung-metric-platform/metadata/dashboards/dashboard_metric.schema.json",
+  "title": "DashboardMetricMap",
+  "type": "object",
+  "required": ["dashboard_name", "metric_name", "governance_status"],
+  "properties": {
+    "dashboard_name": { "type": "string" },
+    "dashboard_module": { "type": ["string", "null"] },
+    "dashboard_url": { "type": ["string", "null"] },
+    "metric_name": { "type": "string" },
+    "metric_definition": { "type": ["string", "null"] },
+    "owner": { "type": ["string", "null"] },
+    "is_in_dictionary": { "type": ["boolean", "null"] },
+    "matched_metric_id": { "type": ["string", "null"] },
+    "match_confidence": {
+      "type": "string",
+      "enum": ["exact", "high", "medium", "low", "none"],
+      "default": "none"
+    },
+    "governance_status": {
+      "type": "string",
+      "enum": ["pending", "mapped", "needs_new_metric", "conflict", "deprecated"]
+    },
+    "updated_at": { "type": ["string", "null"] }
+  },
+  "additionalProperties": false
+}
+

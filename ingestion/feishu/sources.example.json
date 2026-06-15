@@ -1,0 +1,53 @@
+{
+  "metric_dictionary": {
+    "spreadsheet_token": "AxgVsItPmhqjwatTKjLctxeAnsp",
+    "sheets": {
+      "atomic_metrics": {
+        "sheet_id": "2GzqSC",
+        "range": "A1:L200",
+        "output": "metadata/metrics/atomic_metrics.raw.json"
+      },
+      "derived_metrics": {
+        "sheet_id": "3ZQiZu",
+        "range": "A1:K200",
+        "output": "metadata/metrics/derived_metrics.raw.json"
+      },
+      "profile_fields": {
+        "sheet_id": "4ZpTbF",
+        "range": "A1:J200",
+        "output": "metadata/metrics/profile_fields.raw.json"
+      },
+      "dimensions": {
+        "sheet_id": "5TVJkK",
+        "range": "A1:H200",
+        "output": "metadata/dimensions/dimensions.raw.json"
+      },
+      "core_sources": {
+        "sheet_id": "6pFsBX",
+        "range": "A1:J200",
+        "output": "metadata/data_sources/core_sources.raw.json"
+      },
+      "dashboard_metrics": {
+        "sheet_id": "7CFNcc",
+        "range": "A1:I400",
+        "output": "metadata/dashboards/dashboard_metrics.raw.json"
+      }
+    }
+  },
+  "warehouse_catalog": {
+    "spreadsheet_token": "MiTlsDRK1hOehRt1XWRc49zanuf",
+    "sheets": {
+      "all_tables": {
+        "sheet_id": "1DuEvX",
+        "range": "A1:N6000",
+        "output": "metadata/data_sources/warehouse_tables.raw.json"
+      },
+      "theme_summary": {
+        "sheet_id": "2cZnAr",
+        "range": "A1:B200",
+        "output": "metadata/data_sources/theme_summary.raw.json"
+      }
+    }
+  }
+}
+

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/wxyang27/soyoung-metric-platform/metadata/dimensions/dimension.schema.json",
+  "title": "MetricDimension",
+  "type": "object",
+  "required": ["dimension_id", "dimension_name", "field_name"],
+  "properties": {
+    "dimension_id": { "type": "string" },
+    "dimension_name": { "type": "string" },
+    "dimension_name_en": { "type": ["string", "null"] },
+    "description": { "type": ["string", "null"] },
+    "value_range": { "type": ["string", "null"] },
+    "field_name": { "type": "string" },
+    "source_table": { "type": ["string", "null"] },
+    "affected_metrics": { "type": ["string", "null"] },
+    "owner": { "type": ["string", "null"] },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "published", "deprecated"],
+      "default": "published"
+    }
+  },
+  "additionalProperties": false
+}
+

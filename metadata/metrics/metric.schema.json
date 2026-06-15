@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/wxyang27/soyoung-metric-platform/metadata/metrics/metric.schema.json",
+  "title": "MetricDefinition",
+  "type": "object",
+  "required": ["metric_id", "metric_name", "metric_type", "definition", "status"],
+  "properties": {
+    "metric_id": { "type": "string" },
+    "metric_name": { "type": "string" },
+    "metric_name_en": { "type": ["string", "null"] },
+    "metric_type": {
+      "type": "string",
+      "enum": ["atomic", "derived", "composite", "profile_field"]
+    },
+    "business_domain": { "type": ["string", "null"] },
+    "definition": { "type": "string" },
+    "calculation_logic": { "type": ["string", "null"] },
+    "unit": { "type": ["string", "null"] },
+    "data_type": { "type": ["string", "null"] },
+    "source_tables": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "dimensions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "sql_template_id": { "type": ["string", "null"] },
+    "dashboards": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "owner": { "type": ["string", "null"] },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "reviewing", "published", "changing", "deprecated"]
+    },
+    "version": { "type": "string", "default": "0.1.0" },
+    "updated_at": { "type": ["string", "null"], "format": "date-time" },
+    "notes": { "type": ["string", "null"] }
+  },
+  "additionalProperties": false
+}
+

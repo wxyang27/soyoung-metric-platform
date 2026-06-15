@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/wxyang27/soyoung-metric-platform/metadata/data_sources/data_source.schema.json",
+  "title": "DataSourceTable",
+  "type": "object",
+  "required": ["project", "table_name", "layer_code", "subject"],
+  "properties": {
+    "project": { "type": "string" },
+    "table_name": { "type": "string" },
+    "layer_code": { "type": "string" },
+    "layer_name": { "type": ["string", "null"] },
+    "subject": { "type": "string" },
+    "sub_prefix": { "type": ["string", "null"] },
+    "grain": { "type": ["string", "null"] },
+    "usage": { "type": ["string", "null"] },
+    "usage_source": {
+      "type": ["string", "null"],
+      "enum": ["table_comment", "name_inference", null]
+    },
+    "table_comment": { "type": ["string", "null"] },
+    "table_type": { "type": ["string", "null"] },
+    "owner": { "type": ["string", "null"] },
+    "created_at": { "type": ["string", "null"] },
+    "last_modified_at": { "type": ["string", "null"] },
+    "is_certified": { "type": "boolean", "default": false },
+    "recommendation_level": {
+      "type": "string",
+      "enum": ["preferred", "normal", "cautious", "avoid"],
+      "default": "normal"
+    },
+    "trust_level": {
+      "type": "string",
+      "enum": ["certified", "documented", "inferred", "unknown"],
+      "default": "unknown"
+    },
+    "notes": { "type": ["string", "null"] }
+  },
+  "additionalProperties": false
+}
+
