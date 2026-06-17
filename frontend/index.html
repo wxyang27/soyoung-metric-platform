@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>新氧经管中心指标平台</title>
+    <link rel="stylesheet" href="/src/styles/app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>新氧经管中心指标平台</h1>
+        <p>指标资产、数据源地图、血缘、SQL 和看板治理的一站式工作台</p>
+      </div>
+      <span id="api-status" class="status">检查中</span>
+    </header>
+
+    <main class="layout">
+      <nav class="tabs" aria-label="主要功能">
+        <button class="tab active" data-tab="metrics">指标资产</button>
+        <button class="tab" data-tab="sources">数据源地图</button>
+        <button class="tab" data-tab="dashboards">看板治理</button>
+        <button class="tab" data-tab="quality">质量报告</button>
+        <button class="tab" data-tab="sql">SQL 生成</button>
+      </nav>
+
+      <section id="metrics" class="panel active">
+        <div class="toolbar">
+          <input id="metric-search" placeholder="搜索指标名称、ID、业务域" />
+          <select id="metric-type">
+            <option value="">全部类型</option>
+            <option value="atomic">原子指标</option>
+            <option value="derived">衍生指标</option>
+            <option value="composite">复合指标</option>
+            <option value="profile_field">画像字段</option>
+          </select>
+          <button id="metric-search-btn">搜索</button>
+        </div>
+        <div class="split">
+          <div>
+            <h2>指标列表</h2>
+            <div id="metric-list" class="list"></div>
+          </div>
+          <div>
+            <h2>指标详情</h2>
+            <div id="metric-detail" class="detail muted">选择一个指标查看详情</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sources" class="panel">
+        <div id="source-summary" class="summary"></div>
+        <h2>核心业务链路</h2>
+        <div id="chain-list" class="chain-grid"></div>
+        <div class="toolbar">
+          <input id="source-search" placeholder="搜索表名、主题、用途、Owner" />
+          <label class="check"><input id="source-certified" type="checkbox" /> 仅核心认证表</label>
+          <button id="source-search-btn">搜索</button>
+        </div>
+        <div class="split">
+          <div>
+            <h2>数据源列表</h2>
+            <div id="source-list" class="list"></div>
+          </div>
+          <div>
+            <h2>数据源详情</h2>
+            <div id="source-detail" class="detail muted">选择一张表查看详情</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="dashboards" class="panel">
+        <div class="toolbar">
+          <input id="dashboard-search" placeholder="搜索看板、模块、指标" />
+          <select id="dashboard-status">
+            <option value="">全部状态</option>
+            <option value="pending">待治理</option>
+            <option value="mapped">已映射</option>
+            <option value="needs_new_metric">待新增指标</option>
+            <option value="conflict">冲突</option>
+          </select>
+          <button id="dashboard-search-btn">搜索</button>
+        </div>
+        <h2>看板指标治理</h2>
+        <div id="dashboard-list" class="table"></div>
+      </section>
+
+      <section id="quality" class="panel">
+        <h2>元数据质量报告</h2>
+        <div id="quality-summary" class="summary"></div>
+        <div id="quality-issues" class="table"></div>
+      </section>
+
+      <section id="sql" class="panel">
+        <div class="form-grid">
+          <label>SQL 模板
+            <select id="sql-template">
+              <option value="verify/verify_income_by_dimension">核销收入按维度</option>
+              <option value="verify/verify_cnt_by_dimension">核销服务点按维度</option>
+              <option value="payment/pay_gmv_by_dimension">支付 GMV 按维度</option>
+            </select>
+          </label>
+          <label>业务日期
+            <input id="sql-date" value="DATE_SUB(CURRENT_DATE(),1)" />
+          </label>
+          <label>维度，逗号分隔
+            <input id="sql-dimensions" value="tenant_id,revenue_category" />
+          </label>
+          <label>过滤条件，分号分隔
+            <input id="sql-filters" value="is_valid = 1" />
+          </label>
+        </div>
+        <button id="sql-render-btn">生成 SQL</button>
+        <pre id="sql-output" class="code">等待生成 SQL</pre>
+      </section>
+    </main>
+
+    <script type="module" src="/src/services/app.js"></script>
+  </body>
+</html>

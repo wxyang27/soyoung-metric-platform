@@ -20,6 +20,12 @@ build/
 *.csv.tmp
 *.log
 metadata/**/*.raw.json
+metadata/**/*.normalized.json
+metadata/**/*.lineage.json
+metadata/**/*.matched.json
+metadata/**/*suggestions.json
+metadata/reports/*.json
+docs/operations/metadata_quality_report.md
 
 # OS / IDE
 .DS_Store

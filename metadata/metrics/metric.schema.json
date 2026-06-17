@@ -26,6 +26,7 @@
       "items": { "type": "string" }
     },
     "sql_template_id": { "type": ["string", "null"] },
+    "raw_sql": { "type": ["string", "null"] },
     "dashboards": {
       "type": "array",
       "items": { "type": "string" }
@@ -41,4 +42,3 @@
   },
   "additionalProperties": false
 }
-
