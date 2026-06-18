@@ -34,6 +34,14 @@ def list_metrics(
     return {"items": repo.search_metrics(q=q, metric_type=metric_type, limit=limit)}
 
 
+@router.get("/search")
+def global_search(
+    q: str = Query(..., min_length=1),
+    limit: int = Query(default=8, ge=1, le=20),
+) -> dict[str, Any]:
+    return repo.global_search(q=q, limit=limit)
+
+
 @router.get("/metrics/{metric_id}")
 def get_metric(metric_id: str) -> dict[str, Any]:
     metric = repo.get_metric(metric_id)
@@ -41,6 +49,7 @@ def get_metric(metric_id: str) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail="metric not found")
     return {
         "metric": metric,
+        "detail": repo.get_metric_detail(metric),
         "lineage": repo.get_metric_lineage(metric_id),
         "dashboards": repo.get_metric_dashboards(metric),
         "related_metrics": repo.get_related_metrics(metric),
@@ -90,9 +99,24 @@ def get_data_source_chain(chain_id: str) -> dict[str, Any]:
 def list_dashboard_metrics(
     q: str | None = Query(default=None),
     status: str | None = Query(default=None),
+    dashboard_module: str | None = Query(default=None),
+    definition: str | None = Query(default=None),
     limit: int = Query(default=100, ge=1, le=1000),
 ) -> dict[str, Any]:
-    return {"items": repo.search_dashboard_metrics(q=q, status=status, limit=limit)}
+    return {
+        "items": repo.search_dashboard_metrics(
+            q=q,
+            status=status,
+            dashboard_module=dashboard_module,
+            definition=definition,
+            limit=limit,
+        )
+    }
+
+
+@router.get("/dashboard-modules")
+def list_dashboard_modules() -> dict[str, Any]:
+    return {"items": repo.dashboard_modules()}
 
 
 @router.get("/lineage/metrics/{metric_id}")

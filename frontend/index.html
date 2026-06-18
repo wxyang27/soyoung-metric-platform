@@ -16,6 +16,14 @@
     </header>
 
     <main class="layout">
+      <section class="global-search">
+        <div class="global-search-box">
+          <input id="global-search-input" placeholder="全局搜索指标、表、字段、看板，例如：核销收入、dm_opt、核心-连锁" />
+          <button id="global-search-btn">搜索</button>
+        </div>
+        <div id="global-search-results" class="global-search-results muted">输入关键词后查看匹配的指标、数据源和看板</div>
+      </section>
+
       <nav class="tabs" aria-label="主要功能">
         <button class="tab active" data-tab="metrics">指标资产</button>
         <button class="tab" data-tab="sources">数据源地图</button>
@@ -36,7 +44,7 @@
           </select>
           <button id="metric-search-btn">搜索</button>
         </div>
-        <div class="split">
+        <div class="split metrics-split">
           <div>
             <h2>指标列表</h2>
             <div id="metric-list" class="list"></div>
@@ -72,6 +80,10 @@
       <section id="dashboards" class="panel">
         <div class="toolbar">
           <input id="dashboard-search" placeholder="搜索看板、模块、指标" />
+          <select id="dashboard-module">
+            <option value="">全部模块</option>
+          </select>
+          <input id="dashboard-definition" placeholder="搜索指标定义，例如：核销收入 / 新客 / 时间进度" />
           <select id="dashboard-status">
             <option value="">全部状态</option>
             <option value="pending">待治理</option>
@@ -100,17 +112,34 @@
               <option value="payment/pay_gmv_by_dimension">支付 GMV 按维度</option>
             </select>
           </label>
+          <label>时间快捷项
+            <select id="sql-date-preset">
+              <option value="DATE_SUB(CURRENT_DATE(),1)">昨天</option>
+              <option value="CURRENT_DATE()">今天</option>
+              <option value="DATE_SUB(CURRENT_DATE(),7)">近 7 天起始日</option>
+              <option value="">自定义</option>
+            </select>
+          </label>
           <label>业务日期
             <input id="sql-date" value="DATE_SUB(CURRENT_DATE(),1)" />
-          </label>
-          <label>维度，逗号分隔
-            <input id="sql-dimensions" value="tenant_id,revenue_category" />
           </label>
           <label>过滤条件，分号分隔
             <input id="sql-filters" value="is_valid = 1" />
           </label>
         </div>
-        <button id="sql-render-btn">生成 SQL</button>
+        <div class="dimension-picker" aria-label="维度选择">
+          <label><input type="checkbox" value="tenant_id" checked /> 门店</label>
+          <label><input type="checkbox" value="revenue_category" checked /> 收入分类</label>
+          <label><input type="checkbox" value="item_product_id" /> 品项</label>
+          <label><input type="checkbox" value="doctor_id" /> 医生</label>
+          <label><input type="checkbox" value="consultant_id" /> 咨询师</label>
+          <label><input type="checkbox" value="customer_type" /> 新老客</label>
+        </div>
+        <div class="sql-actions">
+          <button id="sql-render-btn">生成 SQL</button>
+          <button id="sql-copy-btn">复制 SQL</button>
+          <span id="sql-copy-status" class="muted"></span>
+        </div>
         <pre id="sql-output" class="code">等待生成 SQL</pre>
       </section>
     </main>

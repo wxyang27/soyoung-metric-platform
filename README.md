@@ -105,6 +105,14 @@ python ingestion/match_dashboard_metrics.py
 - 名称与定义相似度匹配。
 - 输出 Top 候选标准指标。
 
+如需从经管中心看板梳理表更新实际看板跳转链接，继续执行：
+
+```bash
+python ingestion/update_dashboard_links.py
+```
+
+该步骤会读取飞书表格中的 `看板链接` URL 对象，并回写到本地看板元数据。
+
 ### 5. 元数据质量校验
 
 ```bash
@@ -142,10 +150,12 @@ uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000
 已实现接口：
 
 - `GET /metrics`：指标搜索。
-- `GET /metrics/{metric_id}`：指标详情。
+- `GET /metrics/{metric_id}`：指标详情，返回上游数据表、依赖字段、标准 SQL、下游看板、口径来源文档、负责人。
+- `GET /search`：全局搜索指标、数据源和看板。
 - `GET /data-sources`：数据源搜索。
 - `GET /data-sources/{table_name}`：数据源详情。
 - `GET /dashboard-metrics`：看板指标治理列表。
+- `GET /dashboard-modules`：看板模块枚举，用于看板治理筛选。
 - `GET /lineage/metrics/{metric_id}`：指标血缘。
 - `GET /quality-report`：元数据质量报告。
 - `GET /data-sources-summary`：数据源地图统计。
@@ -170,10 +180,12 @@ http://127.0.0.1:8000/
 已实现四个页面：
 
 - 指标搜索页：按指标名称、ID、业务域、数据源、看板搜索。
-- 指标详情页：展示定义、口径、SQL、维度、来源表、来源字段、下游看板、相关指标。
+- 全局搜索框：统一搜索指标、数据源和看板，并支持跳转到对应详情。
+- 指标详情页：展示定义、口径、负责人、上游数据表、依赖字段、表推荐、标准 SQL、下游看板、口径来源文档、相似指标对比。
 - 数据源地图页：展示核心表、全库表资产、层级、主题、Owner、核心业务链路。
-- 看板治理页：展示看板指标与标准指标的匹配状态、匹配置信度。
+- 看板治理页：支持按看板模块、指标定义、治理状态筛选，展示实际看板链接、标准指标匹配状态和匹配置信度。
 - 质量报告页：展示元数据质量问题统计和样例问题。
+- SQL 生成页：支持时间参数快捷项、维度复选、过滤条件和一键复制 SQL。
 
 ## 后续实现步骤
 
