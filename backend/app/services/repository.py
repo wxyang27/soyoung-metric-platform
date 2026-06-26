@@ -134,7 +134,7 @@ TABLE_RECOMMENDATION_RULES = [
         "reason": "品项和赛道分析优先使用标准品项/商品维表，解决产品口径和分类统一。",
     },
     {
-        "keywords": ["预约", "到访", "咨询", "治疗", "等待", "时长"],
+        "keywords": ["预约", "到访", "咨询", "治疗", "等待", "等待时长", "接诊时长", "治疗时长"],
         "tables": ["dwd_opt_qy_reserve_all_d", "dm_opt_qy_visit_record_all_d", "dws_opt_qy_tenant_topic_d"],
         "reason": "履约效率优先使用到访时长宽表和门店主题表；预约链路按需下钻预约明细。",
     },
@@ -142,6 +142,28 @@ TABLE_RECOMMENDATION_RULES = [
         "keywords": ["员工", "咨询师", "医生", "护士", "产能", "排班"],
         "tables": ["dws_inp_qy_staff_topic_all_d", "dwd_inp_qy_crm_admin_user_all_d"],
         "reason": "员工绩效和产能看板优先使用员工主题表，角色和组织归属回到员工信息表统一。",
+    },
+    {
+        "keywords": ["床位", "床位饱和度", "医生饱和度", "出勤医生", "医生理论最大产能"],
+        "tables": [
+            "dm_opt_qy_area_tenant_resource_stats_all_d",
+            "dws_inp_qy_staff_topic_all_d",
+            "dwd_opt_qy_crm_admin_schedule_all_d",
+            "dm_opt_qy_user_execution_record_all_d",
+            "dws_opt_qy_tenant_topic_d",
+        ],
+        "reason": "床位/医生饱和度优先使用门店/大区资源饱和度 DM 表；医生出勤用员工主题/排班表复核，核销明细只用于分子下钻。",
+    },
+    {
+        "keywords": ["设备利用率", "设备", "理论时长", "调拨空档", "固定预留时间"],
+        "tables": [
+            "dm_opt_qy_device_exe_stat_all_d",
+            "dim_opt_qy_store_device_all_d",
+            "dim_opt_qy_sku_device_mapping_temp",
+            "dim_opt_qy_execution_device_mapping_temp",
+            "dm_opt_qy_area_tenant_resource_stats_all_d",
+        ],
+        "reason": "设备利用率优先使用设备执行统计 DM 表；设备在店、品项映射和理论耗时配置用设备维表/映射表复核。",
     },
     {
         "keywords": ["私域", "加c", "加 C", "企微", "社群", "渠道"],

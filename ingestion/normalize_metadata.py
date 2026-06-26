@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CORE_TABLES = {
     "dm_opt_qy_user_execution_record_all_d",
     "dm_opt_qy_order_info_all_d",
+    "dm_opt_qy_area_tenant_resource_stats_all_d",
+    "dm_opt_qy_device_exe_stat_all_d",
     "dwd_ord_order_qzy_fact_all_d",
     "dwd_ord_order_qy_execution_record_all_d",
     "dwd_ord_order_qy_execution_record_detail_all_d",
@@ -32,6 +34,105 @@ CORE_TABLES = {
     "dws_qy_sc_ware_stock_stats_all_d",
     "dm_ware_tenant_stock_stats_all_d",
 }
+
+
+SUPPLEMENTAL_METRICS: list[dict[str, Any]] = [
+    {
+        "metric_id": "D133",
+        "metric_name": "床位饱和度",
+        "metric_name_en": "bed_saturation_rate",
+        "metric_type": "composite",
+        "business_domain": "资源饱和度",
+        "definition": "统计周期内，实际核销服务点占床位理论最大产能的比例；床位最大产能按 1 张床 1 天最多承接 10 个服务点计算。",
+        "calculation_logic": "实际核销服务点 ÷ 床位最大产能；床位最大产能 = 床位数 × 10 × 统计天数。例：10 张床、实际核销 80 个服务点，床位饱和度 = 80 ÷ (10 × 10) = 80%。",
+        "unit": "%",
+        "data_type": "DECIMAL",
+        "source_tables": [
+            "dm_opt_qy_area_tenant_resource_stats_all_d",
+            "dm_opt_qy_user_execution_record_all_d",
+            "dws_opt_qy_tenant_topic_d",
+            "dim_qy_tenant_info_all_d",
+        ],
+        "dimensions": ["统计日期", "门店", "大区", "城市"],
+        "sql_template_id": None,
+        "raw_sql": """SELECT
+    tenant_id,
+    SUM(verify_service_points) / NULLIF(SUM(bed_cnt * 10), 0) AS bed_saturation_rate
+FROM soyoung_dw.dm_opt_qy_area_tenant_resource_stats_all_d
+WHERE biz_date BETWEEN '${start_date}' AND '${end_date}'
+GROUP BY tenant_id;""",
+        "dashboards": [],
+        "owner": "@蕉太狼（曾令红）",
+        "status": "published",
+        "version": "0.1.0",
+        "updated_at": None,
+        "notes": "参考 SQL 中 verify_service_points、bed_cnt、biz_date 为标准语义字段名；落库前需按真实数仓字段名确认映射。",
+    },
+    {
+        "metric_id": "D134",
+        "metric_name": "医生饱和度",
+        "metric_name_en": "doctor_saturation_rate",
+        "metric_type": "composite",
+        "business_domain": "资源饱和度",
+        "definition": "统计周期内，实际核销服务点占医生理论最大服务能力的比例；1 名出勤医生 1 天满负荷按 12 个服务点计算。",
+        "calculation_logic": "实际核销服务点 ÷ (出勤医生总人次 × 12)。例：5 月实际核销 1500 个服务点，5 月出勤医生合计 150 人次，医生饱和度 = 1500 ÷ (150 × 12) = 83.33%。",
+        "unit": "%",
+        "data_type": "DECIMAL",
+        "source_tables": [
+            "dm_opt_qy_area_tenant_resource_stats_all_d",
+            "dm_opt_qy_user_execution_record_all_d",
+            "dws_inp_qy_staff_topic_all_d",
+            "dwd_opt_qy_crm_admin_schedule_all_d",
+        ],
+        "dimensions": ["统计日期", "门店", "大区", "城市", "医生"],
+        "sql_template_id": None,
+        "raw_sql": """SELECT
+    tenant_id,
+    SUM(verify_service_points) / NULLIF(SUM(attendance_doctor_cnt * 12), 0) AS doctor_saturation_rate
+FROM soyoung_dw.dm_opt_qy_area_tenant_resource_stats_all_d
+WHERE biz_date BETWEEN '${start_date}' AND '${end_date}'
+GROUP BY tenant_id;""",
+        "dashboards": [],
+        "owner": "@蕉太狼（曾令红）",
+        "status": "published",
+        "version": "0.1.0",
+        "updated_at": None,
+        "notes": "出勤医生总人次按门店-日期医生出勤人数累加；参考 SQL 字段需与真实排班/资源统计表字段确认。",
+    },
+    {
+        "metric_id": "D135",
+        "metric_name": "设备利用率",
+        "metric_name_en": "device_utilization_rate",
+        "metric_type": "composite",
+        "business_domain": "资源饱和度",
+        "definition": "统计周期内，设备理论使用时长占设备理论在店可用时长的比例。",
+        "calculation_logic": "设备理论使用时长 ÷ 设备理论在店时长；分子 = 设备核销服务点数 × 每个服务点理论耗时；分母 = 营业总时长 - 调拨空档 - 固定预留时间。例：10 个服务点 × 0.5 小时 ÷ 8 小时 = 62.5%。",
+        "unit": "%",
+        "data_type": "DECIMAL",
+        "source_tables": [
+            "dm_opt_qy_device_exe_stat_all_d",
+            "dim_opt_qy_store_device_all_d",
+            "dim_opt_qy_sku_device_mapping_temp",
+            "dim_opt_qy_execution_device_mapping_temp",
+        ],
+        "dimensions": ["统计日期", "门店", "设备", "品项"],
+        "sql_template_id": None,
+        "raw_sql": """SELECT
+    tenant_id,
+    device_id,
+    SUM(device_verify_service_points * theoretical_hours_per_point)
+        / NULLIF(SUM(business_hours - transfer_gap_hours - fixed_buffer_hours), 0) AS device_utilization_rate
+FROM soyoung_dw.dm_opt_qy_device_exe_stat_all_d
+WHERE biz_date BETWEEN '${start_date}' AND '${end_date}'
+GROUP BY tenant_id, device_id;""",
+        "dashboards": [],
+        "owner": "@蕉太狼（曾令红）",
+        "status": "published",
+        "version": "0.1.0",
+        "updated_at": None,
+        "notes": "单服务点理论耗时、调拨空档、固定预留时间建议沉淀为设备配置；参考 SQL 字段需按真实数仓字段名确认。",
+    },
+]
 
 
 def now_iso() -> str:
@@ -178,6 +279,22 @@ def normalize_profile_fields(rows: list[dict[str, Any]]) -> list[dict[str, Any]]
     return output
 
 
+def supplemental_metrics() -> list[dict[str, Any]]:
+    updated_at = now_iso()
+    return [{**row, "updated_at": updated_at} for row in SUPPLEMENTAL_METRICS]
+
+
+def merge_metrics(base_metrics: list[dict[str, Any]], override_metrics: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    by_id = {row["metric_id"]: row for row in base_metrics if row.get("metric_id")}
+    ordered_ids = [row["metric_id"] for row in base_metrics if row.get("metric_id")]
+    for row in override_metrics:
+        metric_id = row["metric_id"]
+        if metric_id not in by_id:
+            ordered_ids.append(metric_id)
+        by_id[metric_id] = {**by_id.get(metric_id, {}), **row}
+    return [by_id[metric_id] for metric_id in ordered_ids]
+
+
 def normalize_dimensions(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     output = []
     for row in rows:
@@ -293,7 +410,7 @@ def main() -> int:
     warehouse_sources = normalize_data_sources(read_json(metadata_dir / "data_sources" / "warehouse_tables.raw.json"))
     dashboards = normalize_dashboard_metrics(read_json(metadata_dir / "dashboards" / "dashboard_metrics.raw.json"))
 
-    all_metrics = atomic + derived + profile
+    all_metrics = merge_metrics(atomic + derived + profile, supplemental_metrics())
     sources_by_table = {row["table_name"]: row for row in warehouse_sources}
     for row in core_sources:
         sources_by_table[row["table_name"]] = {**sources_by_table.get(row["table_name"], {}), **row, "is_certified": True, "recommendation_level": "preferred", "trust_level": "certified"}
@@ -307,4 +424,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
